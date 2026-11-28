@@ -445,6 +445,8 @@ svg.viz g.dn{transform-box:fill-box;transform-origin:center}
 .cq .ans{margin:8px 0 8px;padding-left:14px;border-left:2px solid var(--ok);color:var(--ink-2);line-height:1.7;text-align:justify;hyphens:auto}
 .cq .link{font-size:.88rem}
 .cconcepts{font-size:.9rem;color:var(--muted);margin:14px 0 0}
+.tb{margin-left:auto;margin-right:auto} .toolbar:has(+ .qwrap),.toolbar:has(+ p.muted){max-width:760px;margin-left:auto;margin-right:auto}
+.qwrap,.tb,.toolbar:has(+ .qwrap),.toolbar:has(+ p.muted){max-width:860px} .ph-test .phrow,.ph-test h1,.ph-test .lead{max-width:860px;margin-left:auto;margin-right:auto} .ph-test h1{margin-top:16px}
 
 </style>
 </head>
@@ -961,7 +963,7 @@ function topicSelect(mode, current) {
   return `<label class="tsel"><span>${T.topicSel}</span><select id="tsel">${extra}${opts}${extra ? '</optgroup>' : ''}</select></label>`; }
 function topHeader(mode, current, title, lead) {
   const tabs = `<nav class="tabs" aria-label="${T.choose}">${MODES.map(m => `<button data-go="m-${m}" class="${m === mode ? 'on' : ''}">${T.modes[m][0]}</button>`).join('')}</nav>`;
-  return `<section class="band ph"><div class="wrap">
+  return `<section class="band ph ph-${mode}"><div class="wrap">
     <div class="phbar">${backBtn('Emprendimiento', '')}${tabs}</div>
     <div class="phrow">${topicSelect(mode, current)}</div>
     <h1>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</div></section>`; }
