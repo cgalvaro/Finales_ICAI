@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Finales ICAI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Inter+Tight:wght@500..700&family=JetBrains+Mono:wght@500;600&display=swap">
+<script>try { var th = JSON.parse(localStorage.getItem('finales_theme') || 'null'); if (th) document.documentElement.dataset.theme = th; } catch (e) {}</script>
+<style>
+/* Layout: slim nav, a centred question over a faint engineering grid, then one ruled list of subjects. */
+:root{--bg:#fff;--bg-2:#fafafb;--surface:#fff;--sunk:#f5f5f7;--hover:#f4f4f6;--line:#e8e8ec;--line-2:#d9d9df;--grid:rgba(17,18,22,.05);
+  --text:#16171b;--ink:#0f1014;--ink-2:#3a3b43;--muted:#6c6d78;--faint:#9a9ba5;--accent:#4b55d6;--accent-soft:#eef0fd;--btn:#111216;--btn-text:#fff;
+  --shadow:0 1px 2px rgba(16,17,22,.04),0 8px 24px -14px rgba(16,17,22,.16);--nav:rgba(255,255,255,.78);
+  --display:"Inter Tight","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--sans:"Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:"JetBrains Mono",Consolas,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0c0d10;--bg-2:#101115;--surface:#15161b;--sunk:#1b1c22;--hover:#1d1e25;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.14);--grid:rgba(255,255,255,.04);
+  --text:#ececf2;--ink:#f4f4f8;--ink-2:#c9c9d3;--muted:#9696a3;--faint:#6f6f7c;--accent:#8b93ff;--accent-soft:rgba(139,147,255,.14);--btn:#ececf2;--btn-text:#0c0d10;--shadow:0 8px 24px -14px rgba(0,0,0,.6);--nav:rgba(12,13,16,.72);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c0d10;--bg-2:#101115;--surface:#15161b;--sunk:#1b1c22;--hover:#1d1e25;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.14);--grid:rgba(255,255,255,.04);
+  --text:#ececf2;--ink:#f4f4f8;--ink-2:#c9c9d3;--muted:#9696a3;--faint:#6f6f7c;--accent:#8b93ff;--accent-soft:rgba(139,147,255,.14);--btn:#ececf2;--btn-text:#0c0d10;--shadow:0 8px 24px -14px rgba(0,0,0,.6);--nav:rgba(12,13,16,.72);color-scheme:dark}
+*{box-sizing:border-box} html,body{margin:0} [hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font:15.5px/1.6 var(--sans);letter-spacing:-.006em;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--nav);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font:600 .98rem var(--display);letter-spacing:-.015em;color:var(--ink)}
+.seal{width:28px;height:28px;border-radius:8px;background:var(--btn);color:var(--btn-text);display:grid;place-items:center;font:700 .58rem var(--mono)}
+.icon{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;color:var(--ink-2)} .icon:hover{background:var(--hover)}
+.hero{position:relative;text-align:center;overflow:hidden;border-bottom:1px solid var(--line);background:var(--bg-2)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;
+  -webkit-mask-image:radial-gradient(ellipse 60% 85% at 50% 0%,#000 35%,transparent 78%);mask-image:radial-gradient(ellipse 60% 85% at 50% 0%,#000 35%,transparent 78%)}
+.hero .wrap{position:relative;padding-block:72px 64px}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:.82rem;color:var(--muted);box-shadow:0 1px 1px rgba(16,17,22,.03)}
+.pill b{color:var(--ink);font-weight:600}
+h1{font:600 clamp(2.2rem,5.2vw,3.6rem)/1.04 var(--display);letter-spacing:-.045em;color:var(--ink);margin:22px auto 14px;text-wrap:balance;max-width:16ch}
+.lead{color:var(--muted);font-size:1.05rem;max-width:54ch;margin:0 auto}
+main .wrap{padding-block:44px 90px}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+a.s{display:grid;grid-template-columns:48px minmax(0,1fr) 170px 18px;gap:18px;align-items:center;padding:20px 22px;border-top:1px solid var(--line);text-decoration:none;color:inherit;transition:background .12s}
+a.s:first-child{border-top:0} a.s:hover{background:var(--hover)}
+.code{width:42px;height:42px;border-radius:11px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);display:grid;place-items:center;font:600 .7rem var(--mono)}
+.nm{font:600 1.04rem/1.3 var(--display);letter-spacing:-.015em;color:var(--ink)} .meta{font-size:.85rem;color:var(--muted)}
+.lang{font:600 .64rem var(--mono);border:1px solid var(--line-2);border-radius:5px;padding:1px 5px;margin-left:8px;vertical-align:2px;color:var(--muted)}
+.prog{display:flex;flex-direction:column;gap:7px;align-items:flex-end;font:500 .76rem var(--mono);color:var(--faint)}
+.meter{width:100%;height:5px;background:var(--sunk);border-radius:4px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)} .meter i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.chev{color:var(--faint);transition:transform .15s} a.s:hover .chev{transform:translateX(3px);color:var(--ink)}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;font-size:.84rem;color:var(--faint)}
+@media (max-width:640px){.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))} .hero .wrap{padding-block:48px 44px} a.s{grid-template-columns:40px minmax(0,1fr) 16px;padding:16px} .prog{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="brand"><span class="seal">ICAI</span>Finales ICAI</span>
+  <button class="icon" id="th" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema claro u oscuro"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div></header>
+<section class="hero"><div class="wrap">
+  <span class="pill" id="who">Máster en Ingeniería Industrial · <b>diciembre 2026</b></span>
+  <h1>¿Qué quieres estudiar hoy?</h1>
+  <p class="lead">Elige una asignatura. Dentro decides si leer los apuntes, estudiar con tarjetas, hacer test o practicar ejercicios.</p>
+</div></section>
+<main><div class="wrap">
+  <div class="list" id="list"></div>
+  <div class="foot"><span id="sum"></span><span>Tu progreso se guarda en este navegador y, si entras con tu usuario, en el repositorio.</span></div>
+</div></main>
+<script>
+const MENU = [{"slug": "spf", "code": "SPF", "name": "Sistemas de Producción y Fabricación", "lang": "es", "key": "spf", "topics": 10, "quiz": {"t1": 17, "t21": 18, "t22": 17, "t23": 17, "t31": 17, "t32": 17, "t4": 18, "t5": 18, "t6": 17, "meta": 11}, "ex": 49, "docx": "SPF - Guía de estudio final.docx"}, {"slug": "code", "code": "CODE", "name": "Business Strategy (CODE)", "lang": "en", "key": "code", "topics": 10, "quiz": {"c01": 17, "c02": 17, "c03": 17, "c04": 17, "c05": 18, "c06": 16, "c07": 16, "c08": 16, "c09": 16, "c10": 16}, "ex": 40, "docx": "CODE - Final study guide.docx"}, {"slug": "project-management", "code": "PM", "name": "Project Management", "lang": "en", "key": "dp", "topics": 8, "quiz": {"dp1": 18, "dp2": 16, "dp3": 16, "dp4": 18, "dp5": 17, "dp6": 16, "dp7": 18, "dp8": 18}, "ex": 28, "docx": "Project Management - Final study guide.docx"}, {"slug": "machine-learning", "code": "ML", "name": "Machine Learning", "lang": "en", "key": "aa", "topics": 5, "quiz": {"aa1": 16, "aa2": 18, "aa3": 18, "aa4": 18, "aa5": 18}, "ex": 23, "docx": "Machine Learning - Final study guide.docx"}, {"slug": "liderazgo", "code": "LGC", "name": "Liderazgo y Gestión del Cambio", "lang": "es", "key": "lgc", "topics": 8, "quiz": {"lg1": 17, "lg2": 17, "lg3": 17, "lg4": 17, "lg5": 17, "lg6": 18, "lg7": 18, "lg8": 18}, "ex": 27, "docx": "Liderazgo y Cambio - Guía de estudio final.docx"}, {"slug": "emprendimiento", "code": "E&I", "name": "Emprendimiento (Entrepreneurship & Innovation)", "lang": "es", "key": "emp", "topics": 9, "quiz": {"emp1": 16, "emp2": 16, "emp3": 16, "emp4": 16, "emp5": 16, "emp6": 16, "emp7": 16, "emp8": 16, "emp9": 8}, "ex": 25, "docx": "Emprendimiento - Guía de estudio final.docx"}, {"slug": "etica", "code": "ÉTI", "name": "Ética y Responsabilidad Social Corporativa", "lang": "es", "key": "eti", "topics": 4, "quiz": {"e1": 16, "e2": 17, "e3": 17, "e4": 17}, "ex": 19, "docx": "Ética y RSC - Guía de estudio final.docx"}];
+const get = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const prof = get('finales_profile'); if (prof && prof.user) document.getElementById('who').innerHTML = 'Hola, <b>' + esc(prof.user) + '</b>';
+let all = 0, seenAll = 0;
+document.getElementById('list').innerHTML = MENU.map(s => {
+  const P = get(s.key + '_progress') || { quiz: {} }; let n = 0, seen = 0;
+  Object.entries(s.quiz).forEach(([tid, q]) => { n += q; seen += Object.keys((P.quiz || {})[tid] || {}).length; });
+  all += n; seenAll += seen; const pct = n ? Math.round(100 * seen / n) : 0; const en = s.lang === 'en';
+  return `<a class="s" href="${esc(s.slug)}/"><span class="code">${esc(s.code)}</span><span><span class="nm">${esc(s.name)}</span>${en ? '<span class="lang">EN</span>' : ''}<br><span class="meta">${s.topics} ${en ? 'topics' : 'temas'} · ${n} ${en ? 'questions' : 'preguntas'} · ${s.ex} ${en ? 'exercises' : 'ejercicios'}</span></span>
+    <span class="prog"><span class="meter"><i style="width:${pct}%"></i></span>${pct}% ${en ? 'seen' : 'visto'}</span><span class="chev">→</span></a>`;
+}).join('');
+document.getElementById('sum').textContent = `${seenAll} de ${all} preguntas vistas`;
+document.getElementById('th').onclick = () => { const r = document.documentElement; const cur = r.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); r.dataset.theme = cur === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('finales_theme', JSON.stringify(r.dataset.theme)); } catch (e) {} };
+</script>
+</body>
+</html>
