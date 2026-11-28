@@ -406,6 +406,7 @@ svg.viz g.dn{transform-box:fill-box;transform-origin:center}
 .dlg .help.bad{color:var(--bad)}
 .dlg button[disabled]{opacity:.6;cursor:progress}
 .msg{overflow-wrap:anywhere;min-width:0} .msg ol,.msg ul{padding-left:20px;margin:6px 0} .msg p{margin:0 0 8px}
+.dlg input[type=file]{height:auto;padding:9px 10px;font-size:.84rem;cursor:pointer} .dlg input[type=file]::file-selector-button{border:1px solid var(--line-2);background:var(--sunk);color:var(--ink);border-radius:8px;padding:5px 10px;margin-right:10px;font:600 .8rem var(--sans);cursor:pointer}
 
 </style>
 </head>
@@ -429,6 +430,7 @@ svg.viz g.dn{transform-box:fill-box;transform-origin:center}
   <h2 id="pftitle"></h2><p id="pfintro"></p>
   <label for="pfuser" id="pfuserlab"></label><input id="pfuser" autocomplete="username">
   <label for="pftoken" id="pftokenlab"></label><input id="pftoken" type="password" autocomplete="current-password">
+  <label for="pffile" id="pffilelab"></label><input id="pffile" type="file" accept=".json,application/json">
   <span class="help" id="pfhelp"></span>
   <div class="row"><button class="link" type="button" id="pflogout"></button><span class="row"><button class="btn" type="button" id="profx"></button><button class="btn primary" type="submit" id="pfsave"></button></span></div>
 </form></div>
@@ -473,7 +475,7 @@ const I18N = {
     link: (subj, topic, q, att) => `Soy estudiante de "${subj}" (máster de ingeniería industrial, ICAI)${topic ? ', tema "' + topic + '"' : ''}. Tengo esta duda: ${q}${att ? '\n\nTe adjunto mis apuntes del tema: respóndeme basándote en ellos.\n\n' : ''}`,
     sysG: (subj, topic) => `Eres un profesor particular de la asignatura "${subj}" de un máster de ingeniería industrial (ICAI). Responde en español de España, claro y breve: primero la respuesta directa en una o dos frases, luego la explicación paso a paso y un ejemplo con números si ayuda. Usa los apuntes que acompañan a cada pregunta y di de qué tema sale. Si algo no está en los apuntes, dilo y responde con conocimiento general marcándolo como tal. No inventes datos del profesor. Usa listas cortas y **negritas** solo para lo clave. No uses LaTeX: escribe las fórmulas en texto plano con símbolos (σ, x̄, ≤, ×), por ejemplo Cp = (LSE − LIE) / (6σ). ${topic ? 'El alumno está estudiando ahora: ' + topic + '.' : ''}` },
   profile: { btn: 'Entrar', title: 'Tu progreso', intro: 'Entra con tu usuario y contraseña: tu progreso se guarda en el repositorio (lo recuperas en cualquier dispositivo) y se activa el chat con Gemini.',
-    user: 'Usuario', token: 'Contraseña', tokenLink: 'Crear la clave en GitHub', tokenHelp: 'Tus claves de GitHub y Gemini están cifradas en el repositorio; la contraseña solo las abre en este navegador. Sin contraseña, el progreso se queda en este navegador.', opening: 'Abriendo tus claves…', unlocked: 'Sesión iniciada: el progreso se guarda en el repositorio y el chat usa Gemini.', err: { badpass: 'Contraseña incorrecta.', nouser: 'No hay claves para ese usuario: entra sin contraseña para guardar solo en este navegador.', insecure: 'Este archivo local no puede abrir las claves: usa la web publicada.' },
+    user: 'Usuario', token: 'Contraseña', tokenLink: 'Crear la clave en GitHub', file: 'Archivo de claves', tokenHelp: 'Elige tu archivo de claves (cgalvaro-claves.json) y escribe la contraseña. Solo se hace una vez por dispositivo: las claves quedan guardadas en este navegador y el archivo no se sube a ningún sitio. Sin contraseña, el progreso se guarda solo en este navegador.', opening: 'Abriendo tus claves…', unlocked: 'Sesión iniciada: el progreso se guarda en el repositorio y el chat usa Gemini.', err: { badpass: 'Contraseña incorrecta.', nofile: 'Elige tu archivo de claves (cgalvaro-claves.json).', badfile: 'Ese archivo no es un archivo de claves válido.', insecure: 'Este archivo local no puede abrir las claves: usa la web publicada.' },
     save: 'Guardar', logout: 'Salir', synced: t => `Sincronizado ${t}`, loading: 'Cargando tu progreso…', loaded: 'Progreso recuperado.', noWrite: 'Solo lectura: añade la clave para guardar desde aquí.',
     failed: 'No se ha podido sincronizar. Revisa el usuario y la clave.', offline: 'Sin conexión con el repositorio: el progreso se guarda en este navegador.' } },
  en: { tag: { concept: 'Concept', formula: 'Formula', steps: 'How to do it', compare: 'Comparison', flow: 'Outline', chart: 'Chart', diagram: 'Diagram' },
@@ -510,7 +512,7 @@ const I18N = {
     link: (subj, topic, q, att) => `I am a student of "${subj}" (industrial engineering master's degree, ICAI)${topic ? ', topic "' + topic + '"' : ''}. My question: ${q}${att ? '\n\nI am attaching my notes for this topic: answer based on them.\n\n' : ''}`,
     sysG: (subj, topic) => `You are a private tutor for the course "${subj}" in an industrial engineering master's degree (ICAI). Answer in English, clearly and briefly: first the direct answer in one or two sentences, then a step-by-step explanation and a worked example with numbers when it helps. Use the notes sent with each question and say which topic the answer comes from. If something is not in the notes, say so and answer from general knowledge, marking it as such. Do not invent the lecturer's data. Use short lists and **bold** only for the key point. Do not use LaTeX: write formulas in plain text with symbols (σ, x̄, ≤, ×), for example Cp = (USL − LSL) / (6σ). ${topic ? 'The student is now studying: ' + topic + '.' : ''}` },
   profile: { btn: 'Sign in', title: 'Your progress', intro: 'Sign in with your username and password: your progress is saved in the repository (get it back on any device) and the Gemini chat is turned on.',
-    user: 'Username', token: 'Password', tokenLink: 'Create the key on GitHub', tokenHelp: 'Your GitHub and Gemini keys are encrypted in the repository; the password only opens them in this browser. Without a password, progress stays in this browser.', opening: 'Opening your keys…', unlocked: 'Signed in: progress is saved in the repository and the chat uses Gemini.', err: { badpass: 'Wrong password.', nouser: 'There are no keys for that user: sign in without a password to save in this browser only.', insecure: 'This local file cannot open the keys: use the published site.' },
+    user: 'Username', token: 'Password', tokenLink: 'Create the key on GitHub', file: 'Keys file', tokenHelp: 'Choose your keys file (cgalvaro-claves.json) and type the password. You only do this once per device: the keys stay saved in this browser and the file is not uploaded anywhere. Without a password, progress is saved in this browser only.', opening: 'Opening your keys…', unlocked: 'Signed in: progress is saved in the repository and the chat uses Gemini.', err: { badpass: 'Wrong password.', nofile: 'Choose your keys file (cgalvaro-claves.json).', badfile: 'That file is not a valid keys file.', insecure: 'This local file cannot open the keys: use the published site.' },
     save: 'Save', logout: 'Sign out', synced: t => `Synced ${t}`, loading: 'Loading your progress…', loaded: 'Progress restored.', noWrite: 'Read only: add the key to save from here.',
     failed: 'Could not sync. Check the username and the key.', offline: 'No connection to the repository: progress is kept in this browser.' } } };
 const T = I18N[LANG] || I18N.es;
@@ -1003,11 +1005,12 @@ function renderFlash(c, t, order) {
 
 /* ================= vault: keys encrypted in the repo, opened in the browser with the user's password ================= */
 const Vault = {
-  async open(user, pass) {
+  async open(user, pass, file) {
     if (!(window.crypto && crypto.subtle)) throw { code: 'insecure' };
     const base = HOMEURL ? HOMEURL.replace(/[^/]*$/, '') : '';
     let v;
-    try { const r = await fetch(base + 'vault/' + encodeURIComponent(user.toLowerCase()) + '.json', { cache: 'no-store' }); if (!r.ok) throw 0; v = await r.json(); } catch (e) { throw { code: 'nouser' }; }
+    if (file) { try { v = JSON.parse(await file.text()); if (!v.salt || !v.iv || !v.ct) throw 0; } catch (e) { throw { code: 'badfile' }; } }
+    else { try { const r = await fetch(base + 'vault/' + encodeURIComponent(user.toLowerCase()) + '.json', { cache: 'no-store' }); if (!r.ok) throw 0; v = await r.json(); } catch (e) { throw { code: 'nofile' }; } }
     const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
     const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
     const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(v.salt), iterations: v.iter, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
@@ -1112,10 +1115,10 @@ const Chat = {
 /* ================= profile: user + password opens the vault (GitHub key for progress, Gemini key for the chat) ================= */
 const Profile = {
   init() { this.label(); $('#prof').onclick = () => this.open(); $('#profx').onclick = () => this.close();
-    $('#profform').onsubmit = async e => { e.preventDefault(); const user = $('#pfuser').value.trim(), pass = $('#pftoken').value;
+    $('#profform').onsubmit = async e => { e.preventDefault(); const user = $('#pfuser').value.trim(), pass = $('#pftoken').value, file = $('#pffile').files[0];
       if (!user) return; const help = $('#pfhelp'); let keys = {};
       if (pass) { $('#pfsave').disabled = true; help.classList.remove('bad'); help.textContent = T.profile.opening;
-        try { keys = await Vault.open(user, pass); } catch (err) { $('#pfsave').disabled = false; help.textContent = T.profile.err[err && err.code] || T.profile.err.badpass; help.classList.add('bad'); return; }
+        try { keys = await Vault.open(user, pass, file); } catch (err) { $('#pfsave').disabled = false; help.textContent = T.profile.err[err && err.code] || T.profile.err.badpass; help.classList.add('bad'); return; }
         $('#pfsave').disabled = false; }
       const same = Sync.prof && Sync.prof.user === user ? Sync.prof : {};
       Sync.prof = { user, token: keys.token || same.token || '', gemini: keys.gemini || same.gemini || '' }; ls.set('finales_profile', Sync.prof);
@@ -1123,7 +1126,7 @@ const Profile = {
     $('#pflogout').onclick = () => { Sync.prof = null; try { localStorage.removeItem('finales_profile'); } catch (e) {} this.label(); this.close(); Chat.note(); Sync.set(''); render(); };
     if (Sync.prof) Sync.pull(); },
   label() { $('#proflab').textContent = Sync.prof ? Sync.prof.user : T.profile.btn; },
-  open() { $('#pfuser').value = Sync.prof ? Sync.prof.user : ''; $('#pftoken').value = ''; const h = $('#pfhelp'); h.classList.remove('bad');
+  open() { $('#pfuser').value = Sync.prof ? Sync.prof.user : ''; $('#pftoken').value = ''; $('#pffile').value = ''; const h = $('#pfhelp'); h.classList.remove('bad');
     h.textContent = Sync.prof && (Sync.prof.token || Sync.prof.gemini) ? T.profile.unlocked : T.profile.tokenHelp;
     $('#pflogout').hidden = !Sync.prof; $('#profdlg').hidden = false; $('#pfuser').focus(); },
   close() { $('#profdlg').hidden = true; }
@@ -1132,7 +1135,7 @@ const Profile = {
 /* ---- boot ---- */
 $('#chattitle').textContent = T.chat.title; $('#chatin').placeholder = T.chat.placeholder; $('#chatx').setAttribute('aria-label', LANG === 'en' ? 'Close' : 'Cerrar');
 $('#pftitle').textContent = T.profile.title; $('#pfintro').textContent = T.profile.intro; $('#pfuserlab').textContent = T.profile.user; $('#pftokenlab').textContent = T.profile.token;
-$('#pfhelp').textContent = T.profile.tokenHelp; $('#pfsave').textContent = T.profile.save; $('#pflogout').textContent = T.profile.logout; $('#profx').textContent = LANG === 'en' ? 'Cancel' : 'Cancelar';
+$('#pfhelp').textContent = T.profile.tokenHelp; $('#pffilelab').textContent = T.profile.file; $('#pfsave').textContent = T.profile.save; $('#pflogout').textContent = T.profile.logout; $('#profx').textContent = LANG === 'en' ? 'Cancel' : 'Cancelar';
 Chat.init(); Profile.init(); render();
 </script>
 </body>
