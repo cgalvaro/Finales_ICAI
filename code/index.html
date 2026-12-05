@@ -184,6 +184,12 @@ pre.code{background:var(--bg-2);border:1px solid var(--line);border-radius:var(-
 .why{margin-top:18px;border-radius:12px;padding:15px 18px;font-size:.95rem;background:var(--sunk)}
 /* v4: origin tag, reasons for wrong options, exam tables */
 .qhead .qtags{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.exf{display:flex;flex-direction:column;gap:10px;max-width:840px;margin:0 auto 18px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.exf .exr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.exf .exr>b{font:600 .72rem/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);min-width:64px}
+.exf .seg{flex-wrap:wrap} .exf .seg button small{opacity:.7;font-weight:500;margin-left:2px} .exf .seg button:disabled{opacity:.4;cursor:default}
+.exf .exfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.exempty{max-width:840px;margin:0 auto;text-align:center;padding:36px 16px;color:var(--muted)}
 .srcchip{display:inline-block;font:600 .7rem/1 var(--mono,monospace);letter-spacing:.02em;padding:4px 8px;border-radius:999px;white-space:nowrap}
 .srcchip.sx{background:var(--warn-soft);color:var(--warn);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warn) 35%,transparent)}
 .srcchip.sg{background:var(--sunk);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line-2)}
@@ -254,6 +260,7 @@ body.chat-open .chat{transform:none;box-shadow:-24px 0 48px -24px rgba(16,17,22,
 .composer textarea{flex:1;resize:none;min-height:42px;max-height:140px;border:1px solid var(--line-2);border-radius:11px;padding:10px 12px;background:var(--surface);font-size:.92rem}
 .composer textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .composer .btn{height:42px}
+.chhd{display:flex;gap:8px;align-items:center;flex-shrink:0} .chclaude{padding:5px 11px;font-size:.8rem;white-space:nowrap}
 .chatnote{padding:0 16px 12px;margin:0;font-size:.75rem;color:var(--faint);background:var(--surface)}
 .typing{display:inline-flex;gap:4px} .typing i{width:6px;height:6px;border-radius:50%;background:var(--faint);animation:blink 1.2s infinite} .typing i:nth-child(2){animation-delay:.2s} .typing i:nth-child(3){animation-delay:.4s}
 @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
@@ -478,7 +485,7 @@ svg.viz g.dn{transform-box:fill-box;transform-origin:center}
 <div id="main"></div>
 <button class="fab" id="fab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Ask a question</span></button>
 <aside class="chat" id="chat" aria-label="Ask a question">
-  <header><div><h2 id="chattitle"></h2><p id="chatsub"></p></div><button class="x" id="chatx" type="button">✕</button></header>
+  <header><div><h2 id="chattitle"></h2><p id="chatsub"></p></div><div class="chhd"><button class="btn chclaude" id="chatclaude" type="button" title="Open Claude with your question and the relevant notes" hidden>Ask Claude ↗</button><button class="x" id="chatx" type="button">✕</button></div></header>
   <div class="msgs" id="msgs"><div class="sugg" id="chatsugg"></div></div>
   <form class="composer" id="chatform"><textarea id="chatin" rows="1"></textarea><button class="btn primary" id="chatsend" type="submit"></button></form>
   <p class="chatnote" id="chatnote"></p>
@@ -808,8 +815,8 @@ function renderTopic(mode, tid) {
   const tabs = `<nav class="tabs">${MODES.map(m => `<button data-go="t-${m}-${tid}" class="${m === mode ? 'on' : ''}">${T.modes[m][0]}</button>`).join('')}</nav>`;
   $('#main').innerHTML = band({ crumbs: [['CODE', ''], [T.modes[mode][0], 'm-' + mode], [T.topicOf(i + 1, DATA.topics.length), null]], title: esc(t.title), lead: txt(t.goal), tabs }) +
     `<main><div class="wrap"><div id="tabc"></div>
-      <nav class="pager">${prev ? `<button class="pg" data-go="t-${mode}-${prev.id}"><span>← ${T.prevTopic}</span><b>${esc(prev.title)}</b></button>` : '<span></span>'}
-      ${next ? `<button class="pg nx" data-go="t-${mode}-${next.id}"><span>${T.nextTopic} →</span><b>${esc(next.title)}</b></button>` : '<span></span>'}</nav></div></main>`;
+      ${mode === 'apuntes' || mode === 'guia' ? `<nav class="pager">${prev ? `<button class="pg" data-go="t-${mode}-${prev.id}"><span>← ${T.prevTopic}</span><b>${esc(prev.title)}</b></button>` : '<span></span>'}
+      ${next ? `<button class="pg nx" data-go="t-${mode}-${next.id}"><span>${T.nextTopic} →</span><b>${esc(next.title)}</b></button>` : '<span></span>'}</nav>` : ''}</div></main>`;
   bindGo(); S.chatTopic = tid; Chat.context();
   const c = $('#tabc');
   if (mode === 'apuntes') { renderNotes(c, t); P.read[tid] = Date.now(); saveP(); }
@@ -873,8 +880,7 @@ function renderRun(c) {
     const wrongIdx = R.items.filter((x, k) => R.ans[k] !== TOP(x[0]).quiz[x[1]].a);
     c.innerHTML = tools + `<div class="qwrap"><div class="qcard result"><h2>${T.summaryTitle}</h2><div class="score num">${(10 * ok / n).toFixed(1)}<small> / 10</small></div><p class="muted">${T.hits(ok, n)}. ${T.summaryNote}</p>
       ${R.kind !== 'topic' ? `<div class="bytopic">${Object.entries(byT).map(([tid, v]) => `<div><span>${esc(TOP(tid).title)}</span><span class="num">${v[0]}/${v[1]} ${v[0] < v[1] ? `<button class="link" data-go="t-apuntes-${tid}">${T.review}</button>` : ''}</span></div>`).join('')}</div>` : ''}
-      <div class="row">${wrongIdx.length ? `<button class="btn primary" id="retry">${T.retryWrong(wrongIdx.length)}</button>` : ''}<button class="btn" id="again">${T.startAgain}</button><button class="btn" data-go="test">${LANG === 'en' ? '← Back to the quiz menu' : '← Volver al menú de test'}</button>
-      ${R.kind === 'topic' && topicIdx(R.tid) < DATA.topics.length - 1 ? `<button class="btn" data-go="t-test-${DATA.topics[topicIdx(R.tid) + 1].id}">${T.nextTopic} →</button>` : ''}</div></div></div>`;
+      <div class="row">${wrongIdx.length ? `<button class="btn primary" id="retry">${T.retryWrong(wrongIdx.length)}</button>` : ''}<button class="btn" id="again">${T.startAgain}</button><button class="btn" data-go="test">${LANG === 'en' ? '← Back to the quiz menu' : '← Volver al menú de test'}</button></div></div></div>`;
     bind(); bindGo(c);
     if ($('#retry')) $('#retry').onclick = () => { S.run = { ...R, items: wrongIdx, pos: 0, ans: {}, id: Date.now().toString(36), logged: false }; renderRun(c); };
     $('#again').onclick = () => { newRun(R.kind, R.tid); renderRun(c); }; return; }
@@ -895,9 +901,57 @@ function renderRunPage(kind) {
 function lvlSelect(id) { return `<select class="sel" id="${id}" aria-label="${T.allLv}">${[['todas', T.allLv], ['facil', T.lvl.facil], ['media', T.lvl.media], ['dificil', T.lvl.dificil]].map(([v, l]) => `<option value="${v}" ${S.lvl === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`; }
 
 /* ================= exercises: one at a time ================= */
+/* ================= filtros de ejercicios (origen, tipo de examen, año) ================= */
+const EXF_KEY = 'finales_exf_' + KEY;
+const exF = { get() { return { o: 'all', k: 'all', y: 'all', ts: [], ...(ls.get(EXF_KEY, {}) || {}) }; }, set(f) { ls.set(EXF_KEY, f); }, reset() { ls.set(EXF_KEY, {}); } };
+const EXL = LANG === 'en'
+  ? { topic: 'Topic', here: 'This topic', allT: 'All topics', origin: 'Origin', kind: 'Exam', year: 'Year', all: 'All', real: 'Real exam', sim: 'Mock exam', otro: 'Other (problem sets, own)', final: 'Final', inter: 'Midterm', corta: 'Short test', rec: 'Resit', allY: 'All years', shown: (a, b) => `${a} of ${b} ${T.statExercises}`, clear: 'Clear filters', none: 'No exercises match these filters in this topic.' }
+  : { topic: 'Tema', here: 'Este tema', allT: 'Todos los temas', origin: 'Origen', kind: 'Examen', year: 'Año', all: 'Todos', real: 'Examen real', sim: 'Simulacro', otro: 'Otros (boletines, propios)', final: 'Final', inter: 'Intermedio', corta: 'Prueba corta', rec: 'Recuperación', allY: 'Todos los años', shown: (a, b) => `${a} de ${b} ${T.statExercises}`, clear: 'Quitar filtros', none: 'Ningún ejercicio de este tema cumple estos filtros.' };
+function exMeta(e) {
+  if (e._m) return e._m;
+  const s = e.src || {}, l = s.l || '';
+  let o = 'otro', k = '';
+  if (/EJEMPLO/i.test(l + ' ' + (e.source || ''))) o = 'sim';
+  else if (s.t === 'exam') { o = 'real'; k = /recuperaci/i.test(l) ? 'rec' : /\binter/i.test(l) ? 'inter' : /prueba corta|abril 2017/i.test(l) ? 'corta' : /final/i.test(l) ? 'final' : 'otro'; }
+  return (e._m = { o, k, y: s.y || '' });
+}
+const exMatch = (m, f, skip) => (skip === 'o' || f.o === 'all' || m.o === f.o) && (skip === 'k' || f.k === 'all' || (m.o === 'real' && m.k === f.k)) && (skip === 'y' || f.y === 'all' || m.y === f.y);
+const exScope = t => { const ts = exF.get().ts || []; return ts.length ? DATA.topics.filter(x => ts.includes(x.id)) : DATA.topics; };
+const exItems = t => exScope(t).flatMap(x => x.exercises.map((e, i) => ({ t: x, e, i, m: exMeta(e) })));
+const exKey = v => v.t.id + '|' + v.i;
+const exShort = x => /^T[\d.]+$/.test(x.title.split(' ')[0]) ? x.title.split(' ')[0] : 'Meta';
+function exView(t) { const f = exF.get(); return exItems(t).filter(v => exMatch(v.m, f)); }
+function exPos(t) { const V = exView(t), n = V.length, cur = S.xpos[t.id]; let pos = V.findIndex(v => exKey(v) === cur || (typeof cur === 'number' && v.t.id === t.id && v.i === cur)); if (pos < 0) pos = 0; return { V, n, pos, e: n ? V[pos].e : null, oi: n ? V[pos].i : 0, ot: n ? V[pos].t : t }; }
+const exWhere = (t, ot) => DATA.topics.length > 1 ? ` · ${esc(ot.title)}` : '';
+function exBar(t) {
+  const f = exF.get(), items = exItems(t), cnt = (d, test) => items.filter(v => exMatch(v.m, f, d) && test(v.m)).length;
+  const btn = (d, v, label, n) => `<button data-d="${d}" data-v="${v}" class="${f[d] === v ? 'on' : ''}" ${n === 0 && f[d] !== v ? 'disabled' : ''}>${label} <small>${n}</small></button>`;
+  const years = [...new Set(items.map(v => v.m.y).filter(Boolean))].sort(), every = DATA.topics.flatMap(x => x.exercises.map(exMeta));
+  const hasEx = every.some(m => m.o !== 'otro'), hasReal = every.some(m => m.o === 'real');
+  const view = items.filter(v => exMatch(v.m, f)).length, ts = f.ts || [], multi = ts.length > 0;
+  const active = f.o !== 'all' || f.k !== 'all' || f.y !== 'all' || multi;
+  const tcount = x => x.exercises.filter(e => exMatch(exMeta(e), f)).length;
+  return `<div class="exf" id="exf">
+    ${DATA.topics.length > 1 ? `<div class="exr"><b>${EXL.topic}</b><div class="seg" id="exft"><button data-t="all" class="${multi ? '' : 'on'}">${EXL.allT}</button>${DATA.topics.map(x => `<button data-t="${x.id}" class="${ts.includes(x.id) ? 'on' : ''}" title="${esc(x.title)}">${esc(exShort(x))} <small>${tcount(x)}</small></button>`).join('')}</div></div>` : ''}
+    ${hasEx ? `<div class="exr"><b>${EXL.origin}</b><div class="seg">${btn('o', 'all', EXL.all, cnt('o', () => true))}${['real', 'sim', 'otro'].map(v => btn('o', v, EXL[v], cnt('o', m => m.o === v))).join('')}</div></div>` : ''}
+    ${hasReal ? `<div class="exr"><b>${EXL.kind}</b><div class="seg">${btn('k', 'all', EXL.all, cnt('k', () => true))}${['final', 'inter', 'corta', 'rec'].map(v => btn('k', v, EXL[v], cnt('k', m => m.o === 'real' && m.k === v))).join('')}</div></div>` : ''}
+    ${years.length ? `<div class="exr"><b>${EXL.year}</b><select class="sel" id="exfy" aria-label="${EXL.year}"><option value="all">${EXL.allY}</option>${years.map(y => `<option value="${y}" ${f.y === y ? 'selected' : ''}>${y} (${cnt('y', m => m.y === y)})</option>`).join('')}</select></div>` : ''}
+    <div class="exfoot"><span class="small muted">${EXL.shown(view, items.length)}</span>${active ? `<button class="btn" id="exfclr">${EXL.clear}</button>` : ''}</div></div>`;
+}
+function exBind(c, t) {
+  const rr = () => { S.xpos[t.id] = null; renderExercise(c, t); };
+  c.querySelectorAll('#exf .seg:not(#exft) button').forEach(b => b.onclick = () => { const f = exF.get(); f[b.dataset.d] = b.dataset.v; if (b.dataset.d === 'o' && b.dataset.v !== 'real' && b.dataset.v !== 'all') f.k = 'all'; exF.set(f); rr(); });
+  c.querySelectorAll('#exft button').forEach(b => b.onclick = () => { const f = exF.get(), v = b.dataset.t; let ts = f.ts || [];
+    if (v === 'all') ts = []; else { ts = !ts.length ? [v] : ts.includes(v) ? ts.filter(x => x !== v) : ts.concat(v); if (ts.length === DATA.topics.length) ts = []; }
+    f.ts = ts; exF.set(f); rr(); });
+  const y = c.querySelector('#exfy'); if (y) y.onchange = () => { const f = exF.get(); f.y = y.value; exF.set(f); rr(); };
+  const x = c.querySelector('#exfclr'); if (x) x.onclick = () => { exF.reset(); rr(); };
+}
+function exEmpty(c, t) { c.innerHTML = exBar(t) + `<div class="exempty">${EXL.none}</div>`; exBind(c, t); }
+
 function renderExercise(c, t) {
-  const n = t.exercises.length, pos = Math.min(S.xpos[t.id] || 0, n - 1), e = t.exercises[pos];
-  c.innerHTML = `<div class="toolbar"><span class="small muted">${T.exerciseOf(pos + 1, n)}</span></div>
+  const { V, n, pos, e, oi, ot } = exPos(t); if (!n) return exEmpty(c, t);
+  c.innerHTML = `${exBar(t)}<div class="toolbar"><span class="small muted">${T.exerciseOf(pos + 1, n)}${exWhere(t, ot)}</span></div>
     <div class="ex"><h3>${esc(e.title)} <span class="lvl ${esc(e.level)}">${esc(e.level)}</span>${srcChip(e)}</h3><div class="src">${T.source}: ${esc(e.source)}</div>
     <div class="stmt">${txt(e.statement)}</div>
     <div class="row">${(e.hints || []).length ? `<button class="btn" data-act="hint">${T.hint}</button>` : ''}<button class="btn" data-act="step">${T.nextStep}</button><button class="btn primary" data-act="all">${T.solution}</button></div>
@@ -905,12 +959,12 @@ function renderExercise(c, t) {
     <ol class="steplist">${e.steps.map(s => `<li class="hidden">${txt(s)}</li>`).join('')}</ol>
     <div class="res hidden">${T.result}: ${txt(e.result)}</div>${e.alternatives ? `<div class="alt hidden"><b>${T.alts}.</b> ${txt(e.alternatives)}</div>` : ''}</div>
     <div class="exnav"><button class="btn" id="xprev" ${pos === 0 ? 'disabled' : ''}>← ${T.prevExercise}</button><button class="btn" id="xnext" ${pos === n - 1 ? 'disabled' : ''}>${T.nextExercise} →</button></div>`;
-  const x = c.querySelector('.ex'); const seen = () => { P.ex[t.id] = P.ex[t.id] || {}; P.ex[t.id][pos] = Date.now(); saveP(); };
+  const x = c.querySelector('.ex'); exBind(c, t); const seen = () => { P.ex[ot.id] = P.ex[ot.id] || {}; P.ex[ot.id][oi] = Date.now(); saveP(); };
   x.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { const a = b.dataset.act;
     if (a === 'hint') { const h = x.querySelector('.hints .hidden'); if (h) h.classList.remove('hidden'); }
     if (a === 'step') { const s = x.querySelector('.steplist .hidden'); if (s) s.classList.remove('hidden'); else { x.querySelectorAll('.res,.alt').forEach(e => e.classList.remove('hidden')); seen(); } }
     if (a === 'all') { x.querySelectorAll('.hidden').forEach(e => e.classList.remove('hidden')); seen(); } });
-  $('#xprev').onclick = () => { S.xpos[t.id] = pos - 1; renderExercise(c, t); }; $('#xnext').onclick = () => { S.xpos[t.id] = pos + 1; renderExercise(c, t); };
+  $('#xprev').onclick = () => { S.xpos[t.id] = exKey(V[pos - 1]); renderExercise(c, t); }; $('#xnext').onclick = () => { S.xpos[t.id] = exKey(V[pos + 1]); renderExercise(c, t); };
 }
 
 /* ================= search ================= */
@@ -931,7 +985,7 @@ function renderSearch(qs) {
   $('#main').innerHTML = band({ crumbs: [['CODE', '']], title: T.searchT(esc(qs)), lead: T.results(res.length, res.length === 40) }) +
     `<main><div class="wrap"><div class="hits">${res.map((h, i) => `<button class="hit" data-i="${i}"><span class="small muted">${esc(h.t.title)} · ${T.kinds[h.kind]}</span><b>${esc(h.title)}</b><span class="small muted">${esc(snippet(h.txt, terms))}</span></button>`).join('')}</div></div></main>`;
   bindGo();
-  document.querySelectorAll('.hit').forEach(x => x.onclick = () => { const h = res[+x.dataset.i]; if (h.mode === 'guia') S.mode = 'completo'; if (h.k != null) S.xpos[h.t.id] = h.k; S.search = ''; $('#search').value = ''; go(`t-${h.mode}-${h.t.id}`); }); }
+  document.querySelectorAll('.hit').forEach(x => x.onclick = () => { const h = res[+x.dataset.i]; if (h.mode === 'guia') S.mode = 'completo'; if (h.k != null) { S.xpos[h.t.id] = h.k; exF.reset(); } S.search = ''; $('#search').value = ''; go(`t-${h.mode}-${h.t.id}`); }); }
 function snippet(s, terms) { const n = norm(s); const p = Math.max(0, n.indexOf(terms[0]) - 60); return (p ? '…' : '') + s.slice(p, p + 200) + '…'; }
 
 /* ================= render loop ================= */
@@ -964,20 +1018,20 @@ if (EXMODE === 'casos') Object.assign(T, LANG === 'en'
   T.modes.ejercicios = LANG === 'en' ? ['Cases', 'Real situations with several questions to think through, each with a model answer.'] : ['Casos', 'Situaciones reales con varias preguntas para pensar, cada una con su respuesta.'];
 const _renderExerciseBase = renderExercise;
 renderExercise = function (c, t) {
-  const n = t.exercises.length, pos = Math.min(S.xpos[t.id] || 0, n - 1), e = t.exercises[pos];
+  const { V, n, pos, e, oi, ot } = exPos(t); if (!n) return exEmpty(c, t);
   if (!e || !e.questions) return _renderExerciseBase(c, t);
   const EN = LANG === 'en', see = EN ? 'Show answer' : 'Ver respuesta', hide = EN ? 'Hide answer' : 'Ocultar respuesta';
-  c.innerHTML = `<div class="toolbar"><span class="small muted">${T.exerciseOf(pos + 1, n)}</span></div>
+  c.innerHTML = `${exBar(t)}<div class="toolbar"><span class="small muted">${T.exerciseOf(pos + 1, n)}${exWhere(t, ot)}</span></div>
     <article class="ex case"><h3>${esc(e.title)}${srcChip(e)}</h3>${e.source ? `<div class="src">${T.source}: ${esc(e.source)}</div>` : ''}
     <div class="stmt">${txt(e.statement)}</div>
     <ol class="cq">${e.questions.map((x, i) => `<li><p class="q">${txt(x.q)}</p><div class="ans" hidden>${txt(x.a)}</div><button class="link" data-q="${i}">${see}</button></li>`).join('')}</ol>
     <div class="row"><button class="btn primary" id="callans">${EN ? 'Show all answers' : 'Ver todas las respuestas'}</button></div>
     ${(e.concepts || []).length ? `<p class="cconcepts">${EN ? 'Concepts you apply' : 'Conceptos que aplicas'}: ${e.concepts.map(k => `<em>${esc(k)}</em>`).join(', ')}</p>` : ''}</article>
     <div class="exnav"><button class="btn" id="xprev" ${pos === 0 ? 'disabled' : ''}>← ${T.prevExercise}</button><button class="btn" id="xnext" ${pos === n - 1 ? 'disabled' : ''}>${T.nextExercise} →</button></div>`;
-  const seen = () => { P.ex[t.id] = P.ex[t.id] || {}; P.ex[t.id][pos] = Date.now(); saveP(); };
+  exBind(c, t); const seen = () => { P.ex[ot.id] = P.ex[ot.id] || {}; P.ex[ot.id][oi] = Date.now(); saveP(); };
   c.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const a = b.previousElementSibling; a.hidden = !a.hidden; b.textContent = a.hidden ? see : hide; if (!a.hidden) seen(); });
   $('#callans').onclick = () => { c.querySelectorAll('.cq .ans').forEach(a => a.hidden = false); c.querySelectorAll('[data-q]').forEach(b => b.textContent = hide); seen(); };
-  $('#xprev').onclick = () => { S.xpos[t.id] = pos - 1; renderExercise(c, t); }; $('#xnext').onclick = () => { S.xpos[t.id] = pos + 1; renderExercise(c, t); };
+  $('#xprev').onclick = () => { S.xpos[t.id] = exKey(V[pos - 1]); renderExercise(c, t); }; $('#xnext').onclick = () => { S.xpos[t.id] = exKey(V[pos + 1]); renderExercise(c, t); };
 };
 const lastTopic = m => ls.get('finales_last_' + KEY + '_' + m, DATA.topics[0].id);
 function route() { const h = location.hash.slice(1); let m;
@@ -998,7 +1052,7 @@ function topHeader(mode, current, title, lead) {
   const tabs = `<nav class="tabs" aria-label="${T.choose}">${MODES.map(m => `<button data-go="m-${m}" class="${m === mode ? 'on' : ''}">${T.modes[m][0]}</button>`).join('')}</nav>`;
   return `<section class="band ph ph-${mode}"><div class="wrap">
     <div class="phbar">${backBtn('CODE', '')}${tabs}</div>
-    <div class="phrow">${topicSelect(mode, current)}</div>
+    ${mode === 'test' || mode === 'ejercicios' ? '' : `<div class="phrow">${topicSelect(mode, current)}</div>`}
     <h1>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</div></section>`; }
 function bindHeader() { bindGo(); const s = $('#tsel'); if (s) s.onchange = () => go(s.value); }
 
@@ -1039,10 +1093,10 @@ function renderHome() {
 function renderTopic(mode, tid) {
   const i = topicIdx(tid), t = DATA.topics[i], prev = DATA.topics[i - 1], next = DATA.topics[i + 1];
   ls.set('finales_last_' + KEY + '_' + mode, tid);
-  $('#main').innerHTML = topHeader(mode, tid, esc(t.title), txt(t.goal)) +
+  $('#main').innerHTML = topHeader(mode, tid, mode === 'ejercicios' ? T.modes.ejercicios[0] : esc(t.title), mode === 'ejercicios' ? T.modes.ejercicios[1] : txt(t.goal)) +
     `<main><div class="wrap"><div id="tabc"></div>
-      <nav class="pager">${prev ? `<button class="pg" data-go="t-${mode}-${prev.id}"><span>${T.prevTopic}</span><b>${esc(prev.title)}</b></button>` : '<span></span>'}
-      ${next ? `<button class="pg nx" data-go="t-${mode}-${next.id}"><span>${T.nextTopic}</span><b>${esc(next.title)}</b></button>` : '<span></span>'}</nav></div></main>`;
+      ${mode === 'apuntes' || mode === 'guia' ? `<nav class="pager">${prev ? `<button class="pg" data-go="t-${mode}-${prev.id}"><span>${T.prevTopic}</span><b>${esc(prev.title)}</b></button>` : '<span></span>'}
+      ${next ? `<button class="pg nx" data-go="t-${mode}-${next.id}"><span>${T.nextTopic}</span><b>${esc(next.title)}</b></button>` : '<span></span>'}</nav>` : ''}</div></main>`;
   bindHeader(); S.chatTopic = tid; Chat.context();
   const c = $('#tabc');
   if (mode === 'apuntes') { renderNotes(c, t); P.read[tid] = Date.now(); saveP(); }
@@ -1174,6 +1228,7 @@ const Chat = {
   init() {
     try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('sample').then(s => { if (s) { this.live = s; this.note(); } }).catch(() => {}); } catch (e) {}
     $('#fab').onclick = () => this.open(); $('#chatx').onclick = () => this.close();
+    $('#chatclaude').onclick = () => { const v = $('#chatin').value.trim() || this.lastQ; if (!v) { $('#chatin').placeholder = 'Write your question, then press "Ask Claude".'; $('#chatin').focus(); return; } $('#chatin').value = ''; this.claude(v); };
     $('#chatform').onsubmit = e => { e.preventDefault(); const v = $('#chatin').value.trim(); if (v) { $('#chatin').value = ''; this.ask(v); } };
     $('#chatin').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#chatform').requestSubmit(); } });
     this.note(); this.context();
@@ -1183,7 +1238,7 @@ const Chat = {
   open() { document.body.classList.add('chat-open'); this.note(); setTimeout(() => $('#chatin').focus(), 50); },
   close() { document.body.classList.remove('chat-open'); },
   topic() { return S.chatTopic ? TOP(S.chatTopic) : null; },
-  note() { const m = this.mode(); $('#chatnote').textContent = m === 'gemini' ? T.chat.noteGemini : m === 'live' ? T.chat.noteLive : T.chat.noteLink; $('#chatsend').textContent = m === 'link' ? T.chat.openClaude : T.chat.send; },
+  note() { const m = this.mode(); $('#chatnote').textContent = m === 'gemini' ? T.chat.noteGemini : m === 'live' ? T.chat.noteLive : T.chat.noteLink; $('#chatsend').textContent = m === 'link' ? T.chat.openClaude : T.chat.send; $('#chatclaude').hidden = m === 'link'; },
   context() {
     const t = this.topic(); if (!$('#chatsub')) return; $('#chatsub').textContent = T.chat.sub(t ? t.title : '');
     const faqs = t ? t.faq : DATA.topics.flatMap(x => x.faq.slice(0, 1).map(f => ({ ...f, _t: x })));
@@ -1208,16 +1263,20 @@ const Chat = {
     if (role === 'user') d.textContent = content; else d.innerHTML = (src ? content : this.md(content)) + (src ? `<span class="src">${esc(src)}</span>` : '');
     $('#msgs').appendChild(d); $('#msgs').scrollTop = 1e9; return d; },
   notesText(t) { const ts = t ? [t] : DATA.topics; return ts.map(x => `# ${x.title}\n\n${plain(x.notes || '')}`).join('\n\n'); },
-  async ask(q) {
-    const t = this.topic(); $('#chatsugg').hidden = true; const m = this.mode();
-    if (m === 'link') { // open claude.ai with the question and the most relevant parts of the notes already inside it
+  claude(q) { // open claude.ai with the question and the most relevant parts of the notes already inside it
+    const t = this.topic(); $('#chatsugg').hidden = true;
       this.add('user', q);
       const hits = findSections(q + (t ? ' ' + t.title : ''), 8), parts = []; let url = '';
       const mk = ps => 'https://claude.ai/new?q=' + encodeURIComponent(T.chat.link('Business Strategy (CODE)', t ? t.title : '', q, ps.join('\n\n')));
       for (const h of hits) { const next = [...parts, `## ${h.t.title} · ${h.title}\n${h.txt.slice(0, 1500)}`]; if (mk(next).length > 14000) break; parts.push(next[next.length - 1]); }
       url = mk(parts);
       const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
-      document.body.appendChild(a); a.click(); a.remove(); this.add('bot', parts.length ? T.chat.linkCopied : T.chat.noteLink); return; }
+      document.body.appendChild(a); a.click(); a.remove(); this.add('bot', parts.length ? T.chat.linkCopied : T.chat.noteLink);
+  },
+  async ask(q) {
+    const t = this.topic(); $('#chatsugg').hidden = true; const m = this.mode();
+    this.lastQ = q;
+    if (m === 'link') return this.claude(q);
     if (this.busy) return; this.busy = true; this.add('user', q);
     const out = this.add('bot', ''); out.innerHTML = `<span class="typing"><i></i><i></i><i></i></span>`;
     if (m === 'gemini') { await this.gemini(q, t, out); this.busy = false; return; }
