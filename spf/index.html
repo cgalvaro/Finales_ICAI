@@ -184,6 +184,12 @@ pre.code{background:var(--bg-2);border:1px solid var(--line);border-radius:var(-
 .why{margin-top:18px;border-radius:12px;padding:15px 18px;font-size:.95rem;background:var(--sunk)}
 /* v4: origin tag, reasons for wrong options, exam tables */
 .qhead .qtags{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.exf{display:flex;flex-direction:column;gap:10px;max-width:840px;margin:0 auto 18px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.exf .exr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.exf .exr>b{font:600 .72rem/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);min-width:64px}
+.exf .seg{flex-wrap:wrap} .exf .seg button small{opacity:.7;font-weight:500;margin-left:2px} .exf .seg button:disabled{opacity:.4;cursor:default}
+.exf .exfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.exempty{max-width:840px;margin:0 auto;text-align:center;padding:36px 16px;color:var(--muted)}
 .srcchip{display:inline-block;font:600 .7rem/1 var(--mono,monospace);letter-spacing:.02em;padding:4px 8px;border-radius:999px;white-space:nowrap}
 .srcchip.sx{background:var(--warn-soft);color:var(--warn);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warn) 35%,transparent)}
 .srcchip.sg{background:var(--sunk);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line-2)}
@@ -895,9 +901,46 @@ function renderRunPage(kind) {
 function lvlSelect(id) { return `<select class="sel" id="${id}" aria-label="${T.allLv}">${[['todas', T.allLv], ['facil', T.lvl.facil], ['media', T.lvl.media], ['dificil', T.lvl.dificil]].map(([v, l]) => `<option value="${v}" ${S.lvl === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`; }
 
 /* ================= exercises: one at a time ================= */
+/* ================= filtros de ejercicios (origen, tipo de examen, año) ================= */
+const EXF_KEY = 'finales_exf_' + KEY;
+const exF = { get() { return { o: 'all', k: 'all', y: 'all', ...(ls.get(EXF_KEY, {}) || {}) }; }, set(f) { ls.set(EXF_KEY, f); }, reset() { ls.set(EXF_KEY, {}); } };
+const EXL = LANG === 'en'
+  ? { origin: 'Origin', kind: 'Exam', year: 'Year', all: 'All', real: 'Real exam', sim: 'Mock exam', otro: 'Other (problem sets, own)', final: 'Final', inter: 'Midterm', corta: 'Short test', rec: 'Resit', allY: 'All years', shown: (a, b) => `${a} of ${b} exercises`, clear: 'Clear filters', none: 'No exercises match these filters in this topic.' }
+  : { origin: 'Origen', kind: 'Examen', year: 'Año', all: 'Todos', real: 'Examen real', sim: 'Simulacro', otro: 'Otros (boletines, propios)', final: 'Final', inter: 'Intermedio', corta: 'Prueba corta', rec: 'Recuperación', allY: 'Todos los años', shown: (a, b) => `${a} de ${b} ejercicios`, clear: 'Quitar filtros', none: 'Ningún ejercicio de este tema cumple estos filtros.' };
+function exMeta(e) {
+  if (e._m) return e._m;
+  const s = e.src || {}, l = s.l || '';
+  let o = 'otro', k = '';
+  if (/EJEMPLO/i.test(l + ' ' + (e.source || ''))) o = 'sim';
+  else if (s.t === 'exam') { o = 'real'; k = /recuperaci/i.test(l) ? 'rec' : /\binter/i.test(l) ? 'inter' : /prueba corta|abril 2017/i.test(l) ? 'corta' : /final/i.test(l) ? 'final' : 'otro'; }
+  return (e._m = { o, k, y: s.y || '' });
+}
+const exMatch = (m, f, skip) => (skip === 'o' || f.o === 'all' || m.o === f.o) && (skip === 'k' || f.k === 'all' || (m.o === 'real' && m.k === f.k)) && (skip === 'y' || f.y === 'all' || m.y === f.y);
+function exView(t) { const f = exF.get(); return t.exercises.map((e, i) => ({ e, i })).filter(v => exMatch(exMeta(v.e), f)); }
+function exPos(t) { const V = exView(t), n = V.length; let pos = V.findIndex(v => v.i === S.xpos[t.id]); if (pos < 0) pos = 0; return { V, n, pos, e: n ? V[pos].e : null, oi: n ? V[pos].i : 0 }; }
+function exBar(t) {
+  const f = exF.get(), all = t.exercises.map(exMeta), cnt = (d, test) => all.filter(m => exMatch(m, f, d) && test(m)).length;
+  const btn = (d, v, label, n) => `<button data-d="${d}" data-v="${v}" class="${f[d] === v ? 'on' : ''}" ${n === 0 && f[d] !== v ? 'disabled' : ''}>${label} <small>${n}</small></button>`;
+  const years = [...new Set(all.map(m => m.y).filter(Boolean))].sort();
+  const view = all.filter(m => exMatch(m, f)).length, active = f.o !== 'all' || f.k !== 'all' || f.y !== 'all';
+  return `<div class="exf" id="exf">
+    <div class="exr"><b>${EXL.origin}</b><div class="seg">${btn('o', 'all', EXL.all, cnt('o', () => true))}${['real', 'sim', 'otro'].map(v => btn('o', v, EXL[v], cnt('o', m => m.o === v))).join('')}</div></div>
+    <div class="exr"><b>${EXL.kind}</b><div class="seg">${btn('k', 'all', EXL.all, cnt('k', () => true))}${['final', 'inter', 'corta', 'rec'].map(v => btn('k', v, EXL[v], cnt('k', m => m.o === 'real' && m.k === v))).join('')}</div></div>
+    <div class="exr"><b>${EXL.year}</b><select class="sel" id="exfy" aria-label="${EXL.year}"><option value="all">${EXL.allY}</option>${years.map(y => `<option value="${y}" ${f.y === y ? 'selected' : ''}>${y} (${cnt('y', m => m.y === y)})</option>`).join('')}</select></div>
+    <div class="exfoot"><span class="small muted">${EXL.shown(view, all.length)}</span>${active ? `<button class="btn" id="exfclr">${EXL.clear}</button>` : ''}</div></div>`;
+}
+function exBind(c, t) {
+  const rr = () => { S.xpos[t.id] = 0; renderExercise(c, t); };
+  c.querySelectorAll('#exf .seg button').forEach(b => b.onclick = () => { const f = exF.get(); f[b.dataset.d] = b.dataset.v; if (b.dataset.d === 'o' && b.dataset.v !== 'real' && b.dataset.v !== 'all') f.k = 'all'; exF.set(f); rr(); });
+  const y = c.querySelector('#exfy'); if (y) y.onchange = () => { const f = exF.get(); f.y = y.value; exF.set(f); rr(); };
+  const x = c.querySelector('#exfclr'); if (x) x.onclick = () => { exF.reset(); rr(); };
+}
+function exEmpty(c, t) { c.innerHTML = exBar(t) + `<div class="exempty">${EXL.none}</div>`; exBind(c, t); }
+const exTotal = (t, n) => n === t.exercises.length ? '' : ` · ${EXL.shown(n, t.exercises.length)}`;
+
 function renderExercise(c, t) {
-  const n = t.exercises.length, pos = Math.min(S.xpos[t.id] || 0, n - 1), e = t.exercises[pos];
-  c.innerHTML = `<div class="toolbar"><span class="small muted">${T.exerciseOf(pos + 1, n)}</span></div>
+  const { V, n, pos, e, oi } = exPos(t); if (!n) return exEmpty(c, t);
+  c.innerHTML = `${exBar(t)}<div class="toolbar"><span class="small muted">${T.exerciseOf(pos + 1, n)}</span></div>
     <div class="ex"><h3>${esc(e.title)} <span class="lvl ${esc(e.level)}">${esc(e.level)}</span>${srcChip(e)}</h3><div class="src">${T.source}: ${esc(e.source)}</div>
     <div class="stmt">${txt(e.statement)}</div>
     <div class="row">${(e.hints || []).length ? `<button class="btn" data-act="hint">${T.hint}</button>` : ''}<button class="btn" data-act="step">${T.nextStep}</button><button class="btn primary" data-act="all">${T.solution}</button></div>
@@ -905,12 +948,12 @@ function renderExercise(c, t) {
     <ol class="steplist">${e.steps.map(s => `<li class="hidden">${txt(s)}</li>`).join('')}</ol>
     <div class="res hidden">${T.result}: ${txt(e.result)}</div>${e.alternatives ? `<div class="alt hidden"><b>${T.alts}.</b> ${txt(e.alternatives)}</div>` : ''}</div>
     <div class="exnav"><button class="btn" id="xprev" ${pos === 0 ? 'disabled' : ''}>← ${T.prevExercise}</button><button class="btn" id="xnext" ${pos === n - 1 ? 'disabled' : ''}>${T.nextExercise} →</button></div>`;
-  const x = c.querySelector('.ex'); const seen = () => { P.ex[t.id] = P.ex[t.id] || {}; P.ex[t.id][pos] = Date.now(); saveP(); };
+  const x = c.querySelector('.ex'); exBind(c, t); const seen = () => { P.ex[t.id] = P.ex[t.id] || {}; P.ex[t.id][oi] = Date.now(); saveP(); };
   x.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { const a = b.dataset.act;
     if (a === 'hint') { const h = x.querySelector('.hints .hidden'); if (h) h.classList.remove('hidden'); }
     if (a === 'step') { const s = x.querySelector('.steplist .hidden'); if (s) s.classList.remove('hidden'); else { x.querySelectorAll('.res,.alt').forEach(e => e.classList.remove('hidden')); seen(); } }
     if (a === 'all') { x.querySelectorAll('.hidden').forEach(e => e.classList.remove('hidden')); seen(); } });
-  $('#xprev').onclick = () => { S.xpos[t.id] = pos - 1; renderExercise(c, t); }; $('#xnext').onclick = () => { S.xpos[t.id] = pos + 1; renderExercise(c, t); };
+  $('#xprev').onclick = () => { S.xpos[t.id] = V[pos - 1].i; renderExercise(c, t); }; $('#xnext').onclick = () => { S.xpos[t.id] = V[pos + 1].i; renderExercise(c, t); };
 }
 
 /* ================= search ================= */
@@ -931,7 +974,7 @@ function renderSearch(qs) {
   $('#main').innerHTML = band({ crumbs: [['SPF', '']], title: T.searchT(esc(qs)), lead: T.results(res.length, res.length === 40) }) +
     `<main><div class="wrap"><div class="hits">${res.map((h, i) => `<button class="hit" data-i="${i}"><span class="small muted">${esc(h.t.title)} · ${T.kinds[h.kind]}</span><b>${esc(h.title)}</b><span class="small muted">${esc(snippet(h.txt, terms))}</span></button>`).join('')}</div></div></main>`;
   bindGo();
-  document.querySelectorAll('.hit').forEach(x => x.onclick = () => { const h = res[+x.dataset.i]; if (h.mode === 'guia') S.mode = 'completo'; if (h.k != null) S.xpos[h.t.id] = h.k; S.search = ''; $('#search').value = ''; go(`t-${h.mode}-${h.t.id}`); }); }
+  document.querySelectorAll('.hit').forEach(x => x.onclick = () => { const h = res[+x.dataset.i]; if (h.mode === 'guia') S.mode = 'completo'; if (h.k != null) { S.xpos[h.t.id] = h.k; exF.reset(); } S.search = ''; $('#search').value = ''; go(`t-${h.mode}-${h.t.id}`); }); }
 function snippet(s, terms) { const n = norm(s); const p = Math.max(0, n.indexOf(terms[0]) - 60); return (p ? '…' : '') + s.slice(p, p + 200) + '…'; }
 
 /* ================= render loop ================= */
@@ -964,20 +1007,20 @@ if (EXMODE === 'casos') Object.assign(T, LANG === 'en'
   T.modes.ejercicios = LANG === 'en' ? ['Cases', 'Real situations with several questions to think through, each with a model answer.'] : ['Casos', 'Situaciones reales con varias preguntas para pensar, cada una con su respuesta.'];
 const _renderExerciseBase = renderExercise;
 renderExercise = function (c, t) {
-  const n = t.exercises.length, pos = Math.min(S.xpos[t.id] || 0, n - 1), e = t.exercises[pos];
+  const { V, n, pos, e, oi } = exPos(t); if (!n) return exEmpty(c, t);
   if (!e || !e.questions) return _renderExerciseBase(c, t);
   const EN = LANG === 'en', see = EN ? 'Show answer' : 'Ver respuesta', hide = EN ? 'Hide answer' : 'Ocultar respuesta';
-  c.innerHTML = `<div class="toolbar"><span class="small muted">${T.exerciseOf(pos + 1, n)}</span></div>
+  c.innerHTML = `${exBar(t)}<div class="toolbar"><span class="small muted">${T.exerciseOf(pos + 1, n)}</span></div>
     <article class="ex case"><h3>${esc(e.title)}${srcChip(e)}</h3>${e.source ? `<div class="src">${T.source}: ${esc(e.source)}</div>` : ''}
     <div class="stmt">${txt(e.statement)}</div>
     <ol class="cq">${e.questions.map((x, i) => `<li><p class="q">${txt(x.q)}</p><div class="ans" hidden>${txt(x.a)}</div><button class="link" data-q="${i}">${see}</button></li>`).join('')}</ol>
     <div class="row"><button class="btn primary" id="callans">${EN ? 'Show all answers' : 'Ver todas las respuestas'}</button></div>
     ${(e.concepts || []).length ? `<p class="cconcepts">${EN ? 'Concepts you apply' : 'Conceptos que aplicas'}: ${e.concepts.map(k => `<em>${esc(k)}</em>`).join(', ')}</p>` : ''}</article>
     <div class="exnav"><button class="btn" id="xprev" ${pos === 0 ? 'disabled' : ''}>← ${T.prevExercise}</button><button class="btn" id="xnext" ${pos === n - 1 ? 'disabled' : ''}>${T.nextExercise} →</button></div>`;
-  const seen = () => { P.ex[t.id] = P.ex[t.id] || {}; P.ex[t.id][pos] = Date.now(); saveP(); };
+  exBind(c, t); const seen = () => { P.ex[t.id] = P.ex[t.id] || {}; P.ex[t.id][oi] = Date.now(); saveP(); };
   c.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const a = b.previousElementSibling; a.hidden = !a.hidden; b.textContent = a.hidden ? see : hide; if (!a.hidden) seen(); });
   $('#callans').onclick = () => { c.querySelectorAll('.cq .ans').forEach(a => a.hidden = false); c.querySelectorAll('[data-q]').forEach(b => b.textContent = hide); seen(); };
-  $('#xprev').onclick = () => { S.xpos[t.id] = pos - 1; renderExercise(c, t); }; $('#xnext').onclick = () => { S.xpos[t.id] = pos + 1; renderExercise(c, t); };
+  $('#xprev').onclick = () => { S.xpos[t.id] = V[pos - 1].i; renderExercise(c, t); }; $('#xnext').onclick = () => { S.xpos[t.id] = V[pos + 1].i; renderExercise(c, t); };
 };
 const lastTopic = m => ls.get('finales_last_' + KEY + '_' + m, DATA.topics[0].id);
 function route() { const h = location.hash.slice(1); let m;
