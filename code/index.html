@@ -1750,7 +1750,7 @@ var fwDiagram = (function () {
       d.points.forEach((p, i) => { const t = (i + .5) / n, x = X(t), y = Y(t); s += `<circle cx="${x}" cy="${y}" r="5.5" class="dgring${K(p.c ? p : d)}"/>` + P(x0 + i * cw + 6, yb + 26, cw - 10, 122, p); });
       return svg(h, s); },
     hub(d) {
-      const n = d.around.length, h = n > 4 ? 470 : 420, H = h + (d.legend ? 22 : 0), cx = W / 2, cy = h / 2, rx = n > 4 ? 178 : 170, ry = h / 2 - 104, r = 68;
+      const n = d.around.length, h = n > 4 ? 540 : 420, H = h + (d.legend ? 22 : 0), cx = W / 2, cy = h / 2, rx = n > 4 ? 156 : 170, ry = n > 4 ? 156 : h / 2 - 104, r = 68;
       let s = '';
       const pts = d.around.map((p, i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / n; return [Math.cos(a), Math.sin(a), p]; });
       if (d.ring) pts.forEach(([c, si], i) => pts.forEach(([c2, s2], j) => { if (j > i) s += L(cx + rx * c, cy + ry * si, cx + rx * c2, cy + ry * s2, j === i + 1 || (i === 0 && j === n - 1) ? 'dgl net b' : 'dgl net'); }));
