@@ -1540,13 +1540,23 @@ button.fwcell:hover:not([disabled]){border-color:var(--accent)}
 .sl-lead{font-size:1.08rem;line-height:1.5;color:var(--ink);margin:0 0 20px;max-width:none}
 .sl{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:22px;align-items:start}
 @media (max-width:1100px){ .sl{grid-template-columns:1fr} }
-.sl-side{display:grid;gap:10px;font-size:.88rem;line-height:1.5;color:var(--ink-2)}
+.fwd.nomenu .sl{grid-template-columns:minmax(0,1fr) 280px}
+.sl-side{--bc:var(--fk1);display:grid;gap:10px;font-size:.88rem;line-height:1.5;color:var(--ink-2)}
 @media (max-width:1100px) and (min-width:640px){ .sl-side{grid-template-columns:3fr 2fr} }
 .sl-b{border:1.25px solid var(--ink);padding:0 0 10px}
-.sl-b.get{border:2px solid var(--bc)}
+.sl-b.get{--bc:var(--fk2);border:2px solid var(--bc)}
 .sl-b h4,.mp-g h4{display:flex;align-items:center;gap:7px;margin:0 0 8px;padding:8px 12px;border-bottom:1px solid var(--ink);font:700 .7rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink)}
 .sl-b.get h4{border-bottom-color:var(--bc)}
 .sl-b ol{margin:0;padding:0 12px 0 30px} .sl-b li{margin:5px 0} .sl-b li::marker{font-weight:700;color:var(--bc)} .sl-b p{margin:0;padding:0 12px;color:var(--ink);font-weight:550}
+/* collapsible menu: each group folds, and the whole menu hides */
+.fwside details.sg > summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:6px;font:600 .7rem var(--mono);color:var(--faint);margin:6px 0 3px;padding:2px 4px 2px 0;border-radius:6px}
+.fwside details.sg > summary::-webkit-details-marker{display:none}
+.fwside details.sg > summary::after{content:"›";font:600 .95rem var(--mono);transition:transform .15s;transform:rotate(90deg)}
+.fwside details.sg:not([open]) > summary::after{transform:none}
+.fwside details.sg > summary:hover{color:var(--ink-2)}
+.fwside .sgtog{display:flex;justify-content:space-between;align-items:center;font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--faint);padding:4px 8px;margin-bottom:6px} .fwside .sgtog i{font-style:normal;font-size:1rem}
+.sgshow{display:none;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);font:600 .78rem var(--mono);padding:6px 10px;border-radius:7px;cursor:pointer;margin-bottom:14px} .sgshow:hover{color:var(--ink);border-color:var(--ink-2)}
+@media (min-width:901px){ .fwd.nomenu{grid-template-columns:minmax(0,1fr)} .fwd.nomenu .fwside{display:none} .fwd.nomenu .sgshow{display:inline-block} .fwd.nomenu .fwa.sla{max-width:1240px} }
 .sl-src{margin:16px 0 0;font-size:.82rem;color:var(--muted)}
 .mp-l{color:inherit;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;text-decoration-thickness:1px} .mp-l:hover{color:var(--bc,var(--accent));text-decoration-color:currentColor}
 .mp{display:grid;grid-template-columns:1fr 1fr 14px 1fr 1fr 1fr;gap:10px;align-items:stretch}
@@ -1987,12 +1997,13 @@ var fwDiagram = (function () {
   /* ---------- Diagrams: the lecturer's slide 88 as slides. One slide per framework of that slide, drawn as its classic diagram ---------- */
   const S88 = FW.s88.map(([side, title, ids]) => ({ side, title, ids: ids.filter(id => FWI[id] && FWI[id].dg) }));
   const sideName = s => s === 'change' ? 'Evaluate changes' : 'Evaluate decisions';
+  const sgShut = new Set(); let menuOff = false;
   function viewChain(id) {
     const order = S88.flatMap(g => g.ids), list = ['map', ...order];
     const cur = id && order.includes(id) ? id : 'map', i = list.indexOf(cur), prev = list[i - 1], next = list[i + 1];
     const go = x => x === 'map' ? 'fw-chain' : 'fw-chain-' + x, nm = x => x === 'map' ? 'The map' : FWI[x].name;
-    const side = `<div class="sg"><span>Start</span><button data-go="fw-chain" class="${cur === 'map' ? 'on' : ''}">The map (slide 88)</button></div>`
-      + S88.map(g => `<div class="sg"><span>${g.side === 'change' ? 'Changes' : 'Decisions'} · ${esc(g.title)}</span>${g.ids.map(x => `<button data-go="fw-chain-${x}" class="${x === cur ? 'on' : ''}">${esc(FWI[x].name)}</button>`).join('')}</div>`).join('');
+    const side = `<button class="sgtog" type="button" aria-expanded="true" title="Hide the menu"><span>Menu</span><i>‹</i></button><div class="sg"><button data-go="fw-chain" class="${cur === 'map' ? 'on' : ''}">The map (slide 88)</button></div>`
+      + S88.map((g, gi) => `<details class="sg" data-g="${gi}" ${sgShut.has(gi) && !g.ids.includes(cur) ? '' : 'open'}><summary>${g.side === 'change' ? 'Changes' : 'Decisions'} · ${esc(g.title)}</summary>${g.ids.map(x => `<button data-go="fw-chain-${x}" class="${x === cur ? 'on' : ''}">${esc(FWI[x].name)}</button>`).join('')}</details>`).join('');
     const mob = `<select class="csmob" aria-label="Diagram"><option value="map">The map (slide 88)</option>${S88.map(g => `<optgroup label="${esc(sideName(g.side) + ' · ' + g.title)}">${g.ids.map(x => `<option value="${x}" ${x === cur ? 'selected' : ''}>${esc(FWI[x].name)}</option>`).join('')}</optgroup>`).join('')}</select>`;
     let body;
     if (cur === 'map') {
@@ -2007,11 +2018,14 @@ var fwDiagram = (function () {
       const f = FWI[cur], d = f.dg, g = S88.find(x => x.ids.includes(cur));
       body = `<p class="cskick ${g.side === 'change' ? 'k1' : 'k5'}">${esc(sideName(g.side))} · ${esc(g.title)}</p><h2 class="cstitle">${esc(f.name)}</h2><p class="sl-lead">${esc(d.lead || plainTxt(f.question))}</p>
         <div class="sl"><div class="dgwrap">${fwDiagram(d)}</div>
-          <aside class="sl-side ${g.side === 'change' ? 'k1' : 'k5'}">${(d.use || []).length ? `<div class="sl-b"><h4>${fwDiagram.icon('list')}<span>How to use it</span></h4><ol>${d.use.map(u => `<li>${esc(u)}</li>`).join('')}</ol></div>` : ''}${d.out ? `<div class="sl-b get k2"><h4>${fwDiagram.icon('check')}<span>What you get</span></h4><p>${esc(d.out)}</p></div>` : ''}</aside></div>
+          <aside class="sl-side">${(d.use || []).length ? `<div class="sl-b"><h4>${fwDiagram.icon('list')}<span>How to use it</span></h4><ol>${d.use.map(u => `<li>${esc(u)}</li>`).join('')}</ol></div>` : ''}${d.out ? `<div class="sl-b get"><h4>${fwDiagram.icon('check')}<span>What you get</span></h4><p>${esc(d.out)}</p></div>` : ''}</aside></div>
         <p class="sl-src"><a class="mp-l" href="#fw-x-${f.id}">Full explanation, worked example and game →</a></p>`;
     }
-    shell('chain', 'Diagrams', '', `<div class="fwd"><aside class="fwside">${side}</aside><article class="fwa csa sla">${mob}${body}
+    shell('chain', 'Diagrams', '', `<div class="fwd${menuOff ? ' nomenu' : ''}"><aside class="fwside">${side}</aside><article class="fwa csa sla"><button class="sgshow" type="button">☰ Menu</button>${mob}${body}
       <nav class="pager">${prev ? `<button class="pg" data-go="${go(prev)}"><span>Previous</span><b>${esc(nm(prev))}</b></button>` : '<span></span>'}${next ? `<button class="pg nx" data-go="${go(next)}"><span>Next</span><b>${esc(nm(next))}</b></button>` : '<span></span>'}</nav></article></div>`);
+    const fwd = $('.fwd'), setMenu = off => { menuOff = off; fwd.classList.toggle('nomenu', off); };
+    $('.sgtog').onclick = () => setMenu(true); $('.sgshow').onclick = () => setMenu(false);
+    document.querySelectorAll('.fwside details').forEach(dt => dt.addEventListener('toggle', () => { const gi = +dt.dataset.g; dt.open ? sgShut.delete(gi) : sgShut.add(gi); }));
     $('.csmob').onchange = e => { location.hash = go(e.target.value); };
     const on = document.querySelector('.fwside .on'); if (on) on.scrollIntoView({ block: 'nearest' });
     keyHandler = k => { if (k === 'ArrowRight' && next) location.hash = go(next); if (k === 'ArrowLeft' && prev) location.hash = go(prev); };
