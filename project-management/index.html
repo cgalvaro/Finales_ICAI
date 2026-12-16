@@ -1152,7 +1152,7 @@ function renderBuilder() {
       <div class="tbtopics">${DATA.topics.map((t, i) => `<label class="tbt"><input type="checkbox" value="${t.id}" ${cfg.topics.includes(t.id) ? 'checked' : ''}><span class="tn">${i + 1}</span><span class="tt">${esc(t.title.replace(/^(T\d+(\.\d+)?|Topic \d+|Tema \d+)\s*/, ''))}</span><span class="tc">${t.quiz.length}</span></label>`).join('')}</div></section>
     <div class="tbrow"><section class="tbs"><h3>${TB.count}</h3>${seg('tbn', [[10, '10'], [20, '20'], [30, '30'], ['all', TB.allQ]], cfg.n)}</section>
       <section class="tbs"><h3>${TB.lvl}</h3>${seg('tblv', [['todas', T.allLv], ['facil', T.lvl.facil], ['media', T.lvl.media], ['dificil', T.lvl.dificil]], cfg.lvl)}</section></div>
-    <div class="tbrow"><section class="tbs"><h3>${TB.pool}</h3>${seg('tbpool', TB.pools, cfg.pool)}</section>
+    <div class="tbrow" style="grid-template-columns:minmax(0,1fr);gap:28px"><section class="tbs"><h3>${TB.pool}</h3>${seg('tbpool', TB.pools, cfg.pool)}</section>
     <section class="tbs"><h3>${ORIG.title}</h3>${seg('tborig', [['all', TB.allQ], ['exam', `${ORIG.exam} <small>${DATA.topics.reduce((a, t) => a + t.quiz.filter(isExam).length, 0)}</small>`], ['gen', `${ORIG.gen} <small>${DATA.topics.reduce((a, t) => a + t.quiz.filter(q => !isExam(q)).length, 0)}</small>`]], cfg.orig)}</section></div>
     <div class="tbgo"><span id="tbsum" class="muted"></span><button class="btn primary" id="tbstart"></button></div></div></div></main>`;
   $('.phrow') && $('.phrow').remove(); bindHeader(); S.chatTopic = null; Chat.context();
